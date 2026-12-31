@@ -39,7 +39,7 @@ docs/decisions/     Architecture decision records
 ### Requirements
 
 - .NET 10 SDK, selected by [global.json](global.json).
-- Python 3.12; CI selects Python 3.12.1.
+- Python 3.12; CI selects Python 3.12.16 on Ubuntu and 3.12.1 on Windows and macOS.
 - Git and an internet connection for SDK and dependency installation.
 
 ### Build and verify

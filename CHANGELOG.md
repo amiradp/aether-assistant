@@ -3,8 +3,9 @@
 ## Unreleased
 
 - Name the project Aether.
-- Document the planned GitHub private vulnerability reporting process.
+- Enable and document GitHub private vulnerability reporting.
 - Adopt the MIT license.
+- Fix Python setup on the Ubuntu CI runner.
 
 ## 0.1.0-alpha.1
 

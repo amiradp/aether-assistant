@@ -18,7 +18,7 @@ jobs:
           global-json-file: global.json
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12.1'
+          python-version: ${{ matrix.os == 'ubuntu-latest' && '3.12.16' || '3.12.1' }}
       - run: dotnet restore Assistant.slnx
       - run: dotnet build Assistant.slnx --no-restore --configuration Release
       - run: dotnet test Assistant.slnx --no-build --configuration Release
