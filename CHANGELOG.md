@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- No changes yet.
+- Name the project Aether.
 
 ## 0.1.0-alpha.1
 

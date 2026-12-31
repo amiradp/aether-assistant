@@ -1,1 +1,1 @@
-"""Isolated AI capabilities for Personal Assistant."""
+"""Isolated AI capabilities for Aether."""

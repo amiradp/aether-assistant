@@ -1,4 +1,4 @@
-# Personal Assistant
+# Aether
 
 **A local-first desktop assistant for tasks, calendars, and reminders.**
 
@@ -8,7 +8,7 @@
 
 ## Vision
 
-Personal Assistant aims to provide a cross-platform desktop workspace for tasks, calendar events, and reminders, with optional text and voice assistance. The core is designed to work locally without a cloud account or a running AI service. Persian and English, including right-to-left layouts, are initial localization goals.
+Aether aims to provide a cross-platform desktop workspace for tasks, calendar events, and reminders, with optional text and voice assistance. The core is designed to work locally without a cloud account or a running AI service. Persian and English, including right-to-left layouts, are initial localization goals.
 
 These are planned capabilities, not completed features. The [implementation roadmap](IMPLEMENTATION_ROADMAP.md) defines their order and acceptance criteria.
 
@@ -90,6 +90,6 @@ Versions use `MAJOR.MINOR.PATCH` with prerelease identifiers for incomplete mile
 
 ## فارسی
 
-این پروژه در حال آماده‌سازی زیرساخت یک دستیار شخصی دسکتاپ است. هدف آن مدیریت محلی وظایف، تقویم و یادآورها با پشتیبانی اختیاری از هوش مصنوعی و صدا است. پشتیبانی از زبان فارسی و رابط راست‌به‌چپ در برنامه پروژه قرار دارد.
+ایتر (Aether) پروژه‌ای در حال آماده‌سازی برای ساخت یک دستیار شخصی دسکتاپ است. هدف آن مدیریت محلی وظایف، تقویم و یادآورها با پشتیبانی اختیاری از هوش مصنوعی و صدا است. پشتیبانی از زبان فارسی و رابط راست‌به‌چپ در برنامه پروژه قرار دارد.
 
 **وضعیت فعلی:** فقط ساختار اولیه، مستندات و تنظیمات ساخته شده‌اند؛ برنامه دسکتاپ و قابلیت‌های کاربردی هنوز آماده استفاده نیستند. برای نصب پیش‌نیازها و اجرای بررسی‌ها بخش [Getting started](#getting-started) را ببینید.
