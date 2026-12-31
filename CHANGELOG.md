@@ -4,6 +4,11 @@
 
 - No changes yet.
 
+## 0.1.0-alpha.3
+
+- Add validated SQLite online backup and recovery to a new database.
+- Test live snapshots, restoration, invalid backups, schema compatibility, and overwrite protection.
+
 ## 0.1.0-alpha.2
 
 - Add validated task, calendar event, and reminder domain models and application services.

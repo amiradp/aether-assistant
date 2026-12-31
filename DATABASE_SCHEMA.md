@@ -5,7 +5,7 @@
 > Ownership: C# Infrastructure layer only  
 > Schema version: `1` (baseline proposal)
 
-Implementation status: migration 1 implements only the task, timed local event, and one-time reminder subset. See `docs/database/core-schema.md` for current constraints and `docs/database/backup-and-recovery.md` for the proposed backup design. The remaining tables and capabilities below are still planned.
+Implementation status: migration 1 implements only the task, timed local event, and one-time reminder subset. See `docs/database/core-schema.md` for current constraints and `docs/database/backup-and-recovery.md` for implemented backup and restore. The remaining tables and capabilities below are still planned.
 
 ## 1. Purpose and rules
 

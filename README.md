@@ -4,7 +4,7 @@
 
 [فارسی](#فارسی) · [Getting started](#getting-started) · [Architecture](#architecture) · [Roadmap](#roadmap) · [Contributing](#contributing)
 
-> **Status: early development (`0.1.0-alpha.2`).** The local domain, application services, and an initial SQLite migration are implemented. The UI, reminder delivery, and AI runtime are not yet implemented, so this is not yet a usable desktop application.
+> **Status: early development (`0.1.0-alpha.3`).** The local domain, application services, SQLite persistence, and backup/restore infrastructure are implemented. The UI, reminder delivery, and AI runtime are not yet implemented, so this is not yet a usable desktop application.
 
 ## Vision
 
@@ -68,7 +68,7 @@ python -m venv .venv
 
 On Windows use `.venv\Scripts\python`; on Linux or macOS use `.venv/bin/python`. For example, install the package with `.venv\Scripts\python -m pip install -e src/AI` on Windows. Installation may require network access to resolve build dependencies.
 
-There is no runnable UI, reminder delivery engine, or AI service yet. Recurrence, all-day events, backup/restore, and integrations are not implemented. CI is configured for three operating systems; native capability support requires separate platform testing.
+There is no runnable UI, reminder delivery engine, or AI service yet. Recurrence, all-day events, and integrations are not implemented. Backup and restore are available through the C# infrastructure API; restore creates a new database and does not replace the live one. See [backup and recovery](docs/database/backup-and-recovery.md). CI is configured for three operating systems; native capability support requires separate platform testing.
 
 ## Roadmap
 
