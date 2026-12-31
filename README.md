@@ -86,7 +86,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before making changes. Keep product stat
 
 ## Versioning and license
 
-Versions use `MAJOR.MINOR.PATCH` with prerelease identifiers for incomplete milestones. See [CHANGELOG.md](CHANGELOG.md). The owner has not selected a license; no open-source license is currently granted. Third-party models, voices, fonts, and datasets require separate licensing review.
+Versions use `MAJOR.MINOR.PATCH` with prerelease identifiers for incomplete milestones. See [CHANGELOG.md](CHANGELOG.md). Aether is distributed under the [MIT License](LICENSE). Third-party models, voices, fonts, and datasets require separate licensing review.
 
 ## فارسی
 

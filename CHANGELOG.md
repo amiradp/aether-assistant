@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Name the project Aether.
+- Document the planned GitHub private vulnerability reporting process.
+- Adopt the MIT license.
 
 ## 0.1.0-alpha.1
 
