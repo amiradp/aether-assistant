@@ -4,6 +4,12 @@
 
 - No changes yet.
 
+## 0.1.0-alpha.4
+
+- Add local all-day events and daily or weekly recurring reminders with explicit time-zone rules.
+- Migrate existing databases to schema 2 after creating a verified recovery backup.
+- Add an experimental desktop interface for local manual testing and backup/restore.
+
 ## 0.1.0-alpha.3
 
 - Add validated SQLite online backup and recovery to a new database.

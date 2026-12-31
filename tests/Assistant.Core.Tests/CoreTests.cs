@@ -84,8 +84,8 @@ public sealed class CoreTests : IDisposable
         await connection.OpenAsync();
         await using var command = connection.CreateCommand();
         command.CommandText = "SELECT COUNT(*) FROM schema_migrations";
-        Assert.Equal(1L, (long)(await command.ExecuteScalarAsync())!);
-        command.CommandText = "INSERT INTO schema_migrations VALUES(2, 'future', '2027-01-01T00:00:00Z')";
+        Assert.Equal(2L, (long)(await command.ExecuteScalarAsync())!);
+        command.CommandText = "INSERT INTO schema_migrations VALUES(3, 'future', '2027-01-01T00:00:00Z')";
         await command.ExecuteNonQueryAsync();
         await Assert.ThrowsAsync<InvalidOperationException>(() => store.InitializeAsync());
     }

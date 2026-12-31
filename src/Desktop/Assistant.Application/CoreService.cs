@@ -42,6 +42,20 @@ public sealed class CoreService(ICoreStore store)
         return item;
     }
 
+    public async Task<CalendarEvent> CreateAllDayEventAsync(string title, DateOnly startDate, DateOnly endDateExclusive, string timeZone, CancellationToken cancellationToken = default)
+    {
+        var item = CalendarEvent.CreateAllDay(title, startDate, endDateExclusive, timeZone);
+        await store.InsertEventAsync(item, cancellationToken);
+        return item;
+    }
+
+    public async Task<CalendarEvent> UpdateAllDayEventAsync(Guid id, string title, DateOnly startDate, DateOnly endDateExclusive, string timeZone, CancellationToken cancellationToken = default)
+    {
+        var item = (await RequireEvent(id, cancellationToken)).UpdateAllDay(title, startDate, endDateExclusive, timeZone);
+        await store.UpdateEventAsync(item, cancellationToken);
+        return item;
+    }
+
     public Task<CalendarEvent?> GetEventAsync(Guid id, CancellationToken cancellationToken = default) => store.GetEventAsync(id, cancellationToken);
     public Task<IReadOnlyList<CalendarEvent>> GetEventsAsync(CancellationToken cancellationToken = default) => store.GetEventsAsync(cancellationToken);
 
@@ -68,6 +82,22 @@ public sealed class CoreService(ICoreStore store)
 
     public Task<Reminder?> GetReminderAsync(Guid id, CancellationToken cancellationToken = default) => store.GetReminderAsync(id, cancellationToken);
     public Task<IReadOnlyList<Reminder>> GetPendingRemindersAsync(CancellationToken cancellationToken = default) => store.GetPendingRemindersAsync(cancellationToken);
+
+    public async Task<Reminder> CreateRecurringReminderAsync(string title, DateOnly firstDate, TimeOnly localTime, string timeZone, string frequency, CancellationToken cancellationToken = default)
+    {
+        var rule = new RecurrenceRule(frequency, localTime);
+        var due = LocalTime.Resolve(firstDate.ToDateTime(localTime), timeZone);
+        var item = Reminder.Create(title, due, timeZone, recurrence: rule);
+        await store.InsertReminderAsync(item, cancellationToken);
+        return item;
+    }
+
+    public async Task<Reminder> CompleteReminderOccurrenceAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var item = (await RequireReminder(id, cancellationToken)).CompleteOccurrence();
+        await store.UpdateReminderAsync(item, cancellationToken);
+        return item;
+    }
 
     public async Task<Reminder> RescheduleReminderAsync(Guid id, DateTimeOffset dueAtUtc, string timeZone, CancellationToken cancellationToken = default)
     {

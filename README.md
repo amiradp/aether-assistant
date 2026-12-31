@@ -4,7 +4,7 @@
 
 [فارسی](#فارسی) · [Getting started](#getting-started) · [Architecture](#architecture) · [Roadmap](#roadmap) · [Contributing](#contributing)
 
-> **Status: early development (`0.1.0-alpha.3`).** The local domain, application services, SQLite persistence, and backup/restore infrastructure are implemented. The UI, reminder delivery, and AI runtime are not yet implemented, so this is not yet a usable desktop application.
+> **Status: early development (`0.1.0-alpha.4`).** An experimental local desktop interface supports tasks, events, reminders, and database backup and recovery. Reminder notifications and the AI runtime are not implemented.
 
 ## Vision
 
@@ -15,7 +15,7 @@ These are planned capabilities, not completed features. The [implementation road
 ## Architecture
 
 - **.NET / C#:** owns application state, business rules, persistence, and scheduling.
-- **Avalonia:** planned cross-platform desktop interface; not integrated yet.
+- **Avalonia:** experimental cross-platform desktop interface for manual testing.
 - **SQLite:** local core storage, owned exclusively by the C# application.
 - **Python:** a separate AI capability process; it cannot access product persistence or commit operations.
 - **IPC:** planned versioned local communication through Windows named pipes or Unix domain sockets. The host validates AI proposals.
@@ -41,6 +41,14 @@ docs/decisions/     Architecture decision records
 - .NET 10 SDK, selected by [global.json](global.json).
 - Python 3.12; CI selects Python 3.12.16 on Ubuntu and 3.12.1 on Windows and macOS.
 - Git and an internet connection for SDK and dependency installation.
+
+### Run the experimental desktop app
+
+On Windows, double-click `run-aether.cmd` in the repository root. It uses the local `.tools/dotnet` SDK if present, otherwise the `dotnet` on your PATH, and builds the app when needed. The first run may require an internet connection to restore packages. For other platforms, run `dotnet run --project src/Desktop/Assistant.App --configuration Release` in a graphical desktop session.
+
+The Windows launcher stores data in `.tools\Aether-data\aether.db` in the project. Set `AETHER_DATA_DIR` before launching to use a different directory. When starting the app directly without that variable, its data is stored in the user's local application data directory. When upgrading an existing schema 1 database, Aether creates a verified `.pre-v2-*.backup` alongside it before migrating. The backup and restore controls create a backup in the data directory and restore to a separate file; restoring does not switch the active database.
+
+Enter dates as `yyyy-MM-dd` for all-day events and `yyyy-MM-dd HH:mm` for timed events and reminders. The all-day end date is exclusive: use the next day for a one-day event. Use an IANA time zone such as `Asia/Tehran`. Daily and weekly reminders advance when you select the reminder and complete its occurrence; **automatic alerts are not yet available**. See [time-zone and recurrence rules](docs/decisions/0003-all-day-and-recurrence.md).
 
 ### Build and verify
 
@@ -68,7 +76,7 @@ python -m venv .venv
 
 On Windows use `.venv\Scripts\python`; on Linux or macOS use `.venv/bin/python`. For example, install the package with `.venv\Scripts\python -m pip install -e src/AI` on Windows. Installation may require network access to resolve build dependencies.
 
-There is no runnable UI, reminder delivery engine, or AI service yet. Recurrence, all-day events, and integrations are not implemented. Backup and restore are available through the C# infrastructure API; restore creates a new database and does not replace the live one. See [backup and recovery](docs/database/backup-and-recovery.md). CI is configured for three operating systems; native capability support requires separate platform testing.
+The interface is an early manual-testing preview, not a complete assistant: it has no automatic reminder delivery, AI service, or integrations. Backups are unencrypted. See [backup and recovery](docs/database/backup-and-recovery.md). CI is configured for three operating systems; GUI and native capability support require separate platform testing.
 
 ## Roadmap
 
@@ -90,6 +98,6 @@ Versions use `MAJOR.MINOR.PATCH` with prerelease identifiers for incomplete mile
 
 ## فارسی
 
-ایتر (Aether) پروژه‌ای در حال آماده‌سازی برای ساخت یک دستیار شخصی دسکتاپ است. هدف آن مدیریت محلی وظایف، تقویم و یادآورها با پشتیبانی اختیاری از هوش مصنوعی و صدا است. پشتیبانی از زبان فارسی و رابط راست‌به‌چپ در برنامه پروژه قرار دارد.
+ایتر (Aether) یک دستیار شخصی دسکتاپ در مراحل اولیه توسعه است. نسخه آزمایشی آن مدیریت محلی وظایف، رویدادها و یادآورها را با رابط فارسی فراهم می‌کند.
 
-**وضعیت فعلی:** هسته اولیه وظایف، رویدادها و یادآورها و ذخیره‌سازی محلی ساخته شده است؛ رابط دسکتاپ، ارسال یادآوری و سرویس هوش مصنوعی هنوز آماده نیستند. برای نصب پیش‌نیازها و اجرای بررسی‌ها بخش [Getting started](#getting-started) را ببینید.
+**اجرای ویندوز:** روی `run-aether.cmd` دوبار کلیک کنید؛ داده‌ها به‌صورت پیش‌فرض در `.tools\Aether-data` داخل پروژه ذخیره می‌شوند. برای رویداد تمام‌روز تاریخ شروع و پایان را با قالب `yyyy-MM-dd` وارد کنید؛ تاریخ پایان روز بعد از آخرین روز رویداد است. برای یادآور روزانه یا هفتگی زمان محلی را با قالب `yyyy-MM-dd HH:mm` وارد کنید. پس از انتخاب یادآور، دکمه تکمیل نوبت، نوبت بعدی را ثبت می‌کند؛ اعلان خودکار و هوش مصنوعی هنوز پیاده‌سازی نشده‌اند. فایل‌های پشتیبان رمزگذاری نشده‌اند و بازیابی در فایل جداگانه انجام می‌شود.

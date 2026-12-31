@@ -27,10 +27,10 @@ public sealed class SqliteDatabaseBackup : IDatabaseBackup
             using (var destinationConnection = Open(temporaryPath, SqliteOpenMode.ReadWrite))
             {
                 sourceConnection.BackupDatabase(destinationConnection);
-                ValidateDatabase(destinationConnection);
+                var schemaVersion = ValidateDatabase(destinationConnection);
                 if (restore)
                 {
-                    ValidateBackupMetadata(destinationConnection);
+                    ValidateBackupMetadata(destinationConnection, schemaVersion);
                     using var command = destinationConnection.CreateCommand();
                     command.CommandText = "DROP TABLE aether_backup_metadata";
                     command.ExecuteNonQuery();
@@ -38,10 +38,11 @@ public sealed class SqliteDatabaseBackup : IDatabaseBackup
                 else
                 {
                     using var command = destinationConnection.CreateCommand();
-                    command.CommandText = "CREATE TABLE aether_backup_metadata (schema_version INTEGER NOT NULL, app_version TEXT NOT NULL, created_at_utc TEXT NOT NULL); INSERT INTO aether_backup_metadata VALUES (1, $version, $created)";
+                    command.CommandText = "CREATE TABLE aether_backup_metadata (schema_version INTEGER NOT NULL, app_version TEXT NOT NULL, created_at_utc TEXT NOT NULL); INSERT INTO aether_backup_metadata VALUES ($schema, $version, $created)";
                     var version = typeof(SqliteDatabaseBackup).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
                         ?? throw new InvalidOperationException("Application version is unavailable.");
                     command.Parameters.AddWithValue("$version", version);
+                    command.Parameters.AddWithValue("$schema", schemaVersion);
                     command.Parameters.AddWithValue("$created", DateTimeOffset.UtcNow.ToString("O"));
                     command.ExecuteNonQuery();
                 }
@@ -70,7 +71,7 @@ public sealed class SqliteDatabaseBackup : IDatabaseBackup
         catch { connection.Dispose(); throw; }
     }
 
-    private static void ValidateDatabase(SqliteConnection connection)
+    private static long ValidateDatabase(SqliteConnection connection)
     {
         using var command = connection.CreateCommand();
         command.CommandText = "PRAGMA integrity_check";
@@ -82,7 +83,13 @@ public sealed class SqliteDatabaseBackup : IDatabaseBackup
         command.CommandText = "SELECT COUNT(*) FROM schema_migrations WHERE version = 1 AND name = 'initial_core'";
         if (Convert.ToInt64(command.ExecuteScalar()) != 1) throw new InvalidDataException("Unsupported or missing database schema.");
         command.CommandText = "SELECT COUNT(*) FROM schema_migrations";
-        if (Convert.ToInt64(command.ExecuteScalar()) != 1) throw new InvalidDataException("Unsupported or missing database schema.");
+        var version = Convert.ToInt64(command.ExecuteScalar());
+        if (version is < 1 or > 2) throw new InvalidDataException("Unsupported or missing database schema.");
+        if (version == 2)
+        {
+            command.CommandText = "SELECT COUNT(*) FROM schema_migrations WHERE version = 2 AND name = 'all_day_and_recurrence'";
+            if (Convert.ToInt64(command.ExecuteScalar()) != 1) throw new InvalidDataException("Unsupported or missing database schema.");
+        }
         string[] schemaChecks =
         [
             "SELECT id,title,description,status,priority,due_at_utc,due_time_zone,completed_at_utc,created_at_utc,updated_at_utc,row_version FROM tasks LIMIT 0",
@@ -97,14 +104,15 @@ public sealed class SqliteDatabaseBackup : IDatabaseBackup
         command.CommandText = "PRAGMA foreign_key_check";
         using var foreignKeys = command.ExecuteReader();
         if (foreignKeys.Read()) throw new InvalidDataException("The database contains invalid references.");
+        return version;
     }
 
-    private static void ValidateBackupMetadata(SqliteConnection connection)
+    private static void ValidateBackupMetadata(SqliteConnection connection, long schemaVersion)
     {
         using var command = connection.CreateCommand();
         command.CommandText = "SELECT schema_version,app_version,created_at_utc FROM aether_backup_metadata";
         using var reader = command.ExecuteReader();
-        if (!reader.Read() || reader.GetInt64(0) != 1 || string.IsNullOrWhiteSpace(reader.GetString(1)) ||
+        if (!reader.Read() || reader.GetInt64(0) != schemaVersion || string.IsNullOrWhiteSpace(reader.GetString(1)) ||
             !DateTimeOffset.TryParse(reader.GetString(2), out _) || reader.Read())
             throw new InvalidDataException("Invalid backup metadata.");
     }

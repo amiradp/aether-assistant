@@ -13,9 +13,10 @@ public sealed record Reminder
     public DateTimeOffset CreatedAtUtc { get; }
     public DateTimeOffset UpdatedAtUtc { get; }
     public long RowVersion { get; }
+    public RecurrenceRule? Recurrence { get; }
 
     public Reminder(Guid id, string title, Guid? taskId, Guid? eventId, DateTimeOffset dueAtUtc, string timeZone,
-        string status, string deliveryKey, DateTimeOffset createdAtUtc, DateTimeOffset updatedAtUtc, long rowVersion)
+        string status, string deliveryKey, DateTimeOffset createdAtUtc, DateTimeOffset updatedAtUtc, long rowVersion, RecurrenceRule? recurrence = null)
     {
         if (id == Guid.Empty || rowVersion < 1 || string.IsNullOrWhiteSpace(deliveryKey)) throw new ArgumentException("Invalid identity, version or delivery key.");
         if (taskId == Guid.Empty || eventId == Guid.Empty || (taskId is not null && eventId is not null)) throw new ArgumentException("A reminder may reference at most one task or event.");
@@ -23,26 +24,35 @@ public sealed record Reminder
         Id = id; Title = Validation.Title(title); TaskId = taskId; EventId = eventId; DueAtUtc = Validation.Utc(dueAtUtc);
         TimeZone = Validation.TimeZone(timeZone); Status = status; DeliveryKey = deliveryKey;
         CreatedAtUtc = Validation.Utc(createdAtUtc); UpdatedAtUtc = Validation.Utc(updatedAtUtc); RowVersion = rowVersion;
+        Recurrence = recurrence;
     }
 
-    public static Reminder Create(string title, DateTimeOffset dueAtUtc, string timeZone, Guid? taskId = null, Guid? eventId = null)
+    public static Reminder Create(string title, DateTimeOffset dueAtUtc, string timeZone, Guid? taskId = null, Guid? eventId = null, RecurrenceRule? recurrence = null)
     {
         var now = DateTimeOffset.UtcNow;
-        return new(Guid.NewGuid(), title, taskId, eventId, dueAtUtc, timeZone, "scheduled", Guid.NewGuid().ToString(), now, now, 1);
+        return new(Guid.NewGuid(), title, taskId, eventId, dueAtUtc, timeZone, "scheduled", Guid.NewGuid().ToString(), now, now, 1, recurrence);
     }
 
     public Reminder Reschedule(DateTimeOffset dueAtUtc, string timeZone)
     {
         if (Status is "dismissed" or "cancelled") throw new InvalidOperationException("Dismissed or cancelled reminders cannot be rescheduled.");
+        if (Recurrence is not null) throw new InvalidOperationException("Recurring reminders cannot be rescheduled without a new recurrence rule.");
         return new(Id, Title, TaskId, EventId, dueAtUtc, timeZone, "scheduled", Guid.NewGuid().ToString(), CreatedAtUtc, DateTimeOffset.UtcNow, RowVersion + 1);
     }
 
     public Reminder Dismiss() => Transition("dismissed");
     public Reminder Cancel() => Transition("cancelled");
 
+    public Reminder CompleteOccurrence()
+    {
+        if (Status != "scheduled") throw new InvalidOperationException("Only scheduled reminders can be completed.");
+        if (Recurrence is null) return Dismiss();
+        return new(Id, Title, TaskId, EventId, Recurrence.Next(DueAtUtc, TimeZone), TimeZone, "scheduled", Guid.NewGuid().ToString(), CreatedAtUtc, DateTimeOffset.UtcNow, RowVersion + 1, Recurrence);
+    }
+
     private Reminder Transition(string status)
     {
         if (Status is not ("scheduled" or "fired")) throw new InvalidOperationException("Reminder is already closed.");
-        return new(Id, Title, TaskId, EventId, DueAtUtc, TimeZone, status, DeliveryKey, CreatedAtUtc, DateTimeOffset.UtcNow, RowVersion + 1);
+        return new(Id, Title, TaskId, EventId, DueAtUtc, TimeZone, status, DeliveryKey, CreatedAtUtc, DateTimeOffset.UtcNow, RowVersion + 1, Recurrence);
     }
 }

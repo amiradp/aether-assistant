@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "assistant-ai"
-version = "0.1.0a3"
+version = "0.1.0a4"
 description = "Isolated AI capabilities for Aether"
 requires-python = ">=3.12,<3.13"
 

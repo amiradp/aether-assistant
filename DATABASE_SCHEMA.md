@@ -369,7 +369,6 @@ WHERE external_provider IS NOT NULL AND external_event_id IS NOT NULL;
 
 ## 11. Items requiring ADR before implementation
 
-- Exact recurrence serialization format (RFC 5545 subset vs internal JSON schema).
 - Whether calendar events and tasks share a common `reminders` relation or remain separate.
 - Full-text search implementation and Persian tokenization.
 - Cloud sync conflict resolution and encryption/key recovery.

@@ -40,8 +40,8 @@ public sealed class BackupTests : IDisposable
         command.CommandText = "SELECT schema_version, app_version FROM aether_backup_metadata";
         await using var reader = await command.ExecuteReaderAsync();
         Assert.True(await reader.ReadAsync());
-        Assert.Equal(1L, reader.GetInt64(0));
-        Assert.StartsWith("0.1.0-alpha.3", reader.GetString(1));
+        Assert.Equal(2L, reader.GetInt64(0));
+        Assert.StartsWith("0.1.0-alpha.4", reader.GetString(1));
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public sealed class BackupTests : IDisposable
         {
             await connection.OpenAsync();
             await using var command = connection.CreateCommand();
-            command.CommandText = "INSERT INTO schema_migrations VALUES(2,'future','2027-01-01T00:00:00Z')";
+            command.CommandText = "INSERT INTO schema_migrations VALUES(3,'future','2027-01-01T00:00:00Z')";
             await command.ExecuteNonQueryAsync();
         }
         Assert.Throws<InvalidDataException>(() => backup.RestoreToNewDatabase(BackupPath, RestoredPath));
@@ -137,7 +137,7 @@ public sealed class BackupTests : IDisposable
         {
             await connection.OpenAsync();
             await using var command = connection.CreateCommand();
-            command.CommandText = "UPDATE aether_backup_metadata SET schema_version=1; DROP TABLE calendar_events";
+            command.CommandText = "UPDATE aether_backup_metadata SET schema_version=2; DROP TABLE calendar_events";
             await command.ExecuteNonQueryAsync();
         }
         Assert.Throws<SqliteException>(() => backup.RestoreToNewDatabase(BackupPath, RestoredPath));
