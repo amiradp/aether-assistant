@@ -5,6 +5,8 @@
 > Ownership: C# Infrastructure layer only  
 > Schema version: `1` (baseline proposal)
 
+Implementation status: migration 1 implements only the task, timed local event, and one-time reminder subset. See `docs/database/core-schema.md` for current constraints and `docs/database/backup-and-recovery.md` for the proposed backup design. The remaining tables and capabilities below are still planned.
+
 ## 1. Purpose and rules
 
 This document defines the initial local persistence model. It is a logical baseline; concrete SQL migrations must be reviewed and tested before release.

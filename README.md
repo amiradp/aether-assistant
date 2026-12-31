@@ -4,7 +4,7 @@
 
 [فارسی](#فارسی) · [Getting started](#getting-started) · [Architecture](#architecture) · [Roadmap](#roadmap) · [Contributing](#contributing)
 
-> **Status: early foundation (`0.1.0-alpha.1`).** This repository contains documentation, empty .NET project scaffolding, a Python package scaffold, and CI configuration. It is not yet a usable desktop application.
+> **Status: early development (`0.1.0-alpha.2`).** The local domain, application services, and an initial SQLite migration are implemented. The UI, reminder delivery, and AI runtime are not yet implemented, so this is not yet a usable desktop application.
 
 ## Vision
 
@@ -16,7 +16,7 @@ These are planned capabilities, not completed features. The [implementation road
 
 - **.NET / C#:** owns application state, business rules, persistence, and scheduling.
 - **Avalonia:** planned cross-platform desktop interface; not integrated yet.
-- **SQLite:** planned local database, owned exclusively by the C# application.
+- **SQLite:** local core storage, owned exclusively by the C# application.
 - **Python:** a separate AI capability process; it cannot access product persistence or commit operations.
 - **IPC:** planned versioned local communication through Windows named pipes or Unix domain sockets. The host validates AI proposals.
 - **Integrations:** Google Calendar, remote AI providers, and cloud sync are optional future work.
@@ -29,7 +29,7 @@ See [architecture](ARCHITECTURE.md), [IPC specification](IPC_SPECIFICATION.md), 
 src/Desktop/        .NET application, domain, infrastructure, and platform scaffolds
 src/Integrations/   Optional integration project scaffolds
 src/AI/             Isolated Python package scaffold
-tests/              Foundation checks
+tests/              .NET core tests and Python foundation checks
 docs/decisions/     Architecture decision records
 .github/workflows/  Windows, Linux, and macOS CI configuration
 ```
@@ -49,14 +49,14 @@ From the repository root:
 If the SDK is installed only in `.tools/dotnet`, use `.\.tools\dotnet\dotnet.exe` instead of `dotnet` in the Windows commands below. `.tools` is ignored by Git and is not part of the repository.
 
 ```shell
-dotnet restore Assistant.slnx
+dotnet restore Assistant.slnx --locked-mode
 dotnet build Assistant.slnx --no-restore --configuration Release
 dotnet test Assistant.slnx --no-build --configuration Release
 python -m unittest discover -s tests -v
 python -m compileall -q src/AI/assistant_ai
 ```
 
-There are currently no .NET test projects; `dotnet test` alone does not demonstrate application behavior. The Python foundation checks validate project boundaries and solution references, not product features.
+The .NET tests exercise domain rules, SQLite migration and recovery, persistence, and concurrency. The Python foundation checks validate project boundaries and solution references.
 
 ### Python environment
 
@@ -68,7 +68,7 @@ python -m venv .venv
 
 On Windows use `.venv\Scripts\python`; on Linux or macOS use `.venv/bin/python`. For example, install the package with `.venv\Scripts\python -m pip install -e src/AI` on Windows. Installation may require network access to resolve build dependencies.
 
-There is no runnable UI or AI service yet. CI is configured for three operating systems; support claims require successful runs and later native capability testing.
+There is no runnable UI, reminder delivery engine, or AI service yet. Recurrence, all-day events, backup/restore, and integrations are not implemented. CI is configured for three operating systems; native capability support requires separate platform testing.
 
 ## Roadmap
 
@@ -92,4 +92,4 @@ Versions use `MAJOR.MINOR.PATCH` with prerelease identifiers for incomplete mile
 
 ایتر (Aether) پروژه‌ای در حال آماده‌سازی برای ساخت یک دستیار شخصی دسکتاپ است. هدف آن مدیریت محلی وظایف، تقویم و یادآورها با پشتیبانی اختیاری از هوش مصنوعی و صدا است. پشتیبانی از زبان فارسی و رابط راست‌به‌چپ در برنامه پروژه قرار دارد.
 
-**وضعیت فعلی:** فقط ساختار اولیه، مستندات و تنظیمات ساخته شده‌اند؛ برنامه دسکتاپ و قابلیت‌های کاربردی هنوز آماده استفاده نیستند. برای نصب پیش‌نیازها و اجرای بررسی‌ها بخش [Getting started](#getting-started) را ببینید.
+**وضعیت فعلی:** هسته اولیه وظایف، رویدادها و یادآورها و ذخیره‌سازی محلی ساخته شده است؛ رابط دسکتاپ، ارسال یادآوری و سرویس هوش مصنوعی هنوز آماده نیستند. برای نصب پیش‌نیازها و اجرای بررسی‌ها بخش [Getting started](#getting-started) را ببینید.

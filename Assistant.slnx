@@ -13,4 +13,7 @@
     <Project Path="src/Integrations/Assistant.Integrations.GoogleCalendar/Assistant.Integrations.GoogleCalendar.csproj" />
     <Project Path="src/Integrations/Assistant.Integrations.CloudSync/Assistant.Integrations.CloudSync.csproj" />
   </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="tests/Assistant.Core.Tests/Assistant.Core.Tests.csproj" />
+  </Folder>
 </Solution>

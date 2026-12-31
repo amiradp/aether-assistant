@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- No changes yet.
+
+## 0.1.0-alpha.2
+
+- Add validated task, calendar event, and reminder domain models and application services.
+- Add transactional SQLite core migration, persistence, and optimistic concurrency.
+- Add domain and SQLite integration tests, including reminder recovery and migration rollback.
+
+## 0.1.0-alpha.1 (continued)
+
 - Name the project Aether.
 - Enable and document GitHub private vulnerability reporting.
 - Adopt the MIT license.
