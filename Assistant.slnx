@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/Desktop/">
+    <Project Path="src/Desktop/Assistant.Domain/Assistant.Domain.csproj" />
+    <Project Path="src/Desktop/Assistant.Application/Assistant.Application.csproj" />
+    <Project Path="src/Desktop/Assistant.Infrastructure/Assistant.Infrastructure.csproj" />
+    <Project Path="src/Desktop/Assistant.App/Assistant.App.csproj" />
+    <Project Path="src/Desktop/Assistant.Platform.Abstractions/Assistant.Platform.Abstractions.csproj" />
+    <Project Path="src/Desktop/Assistant.Platform.Windows/Assistant.Platform.Windows.csproj" />
+    <Project Path="src/Desktop/Assistant.Platform.Linux/Assistant.Platform.Linux.csproj" />
+    <Project Path="src/Desktop/Assistant.Platform.MacOS/Assistant.Platform.MacOS.csproj" />
+  </Folder>
+  <Folder Name="/Integrations/">
+    <Project Path="src/Integrations/Assistant.Integrations.GoogleCalendar/Assistant.Integrations.GoogleCalendar.csproj" />
+    <Project Path="src/Integrations/Assistant.Integrations.CloudSync/Assistant.Integrations.CloudSync.csproj" />
+  </Folder>
+</Solution>
