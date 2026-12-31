@@ -45,9 +45,18 @@ public sealed record Reminder
 
     public Reminder CompleteOccurrence()
     {
-        if (Status != "scheduled") throw new InvalidOperationException("Only scheduled reminders can be completed.");
+        if (Status is not ("scheduled" or "fired")) throw new InvalidOperationException("Only active reminders can be completed.");
         if (Recurrence is null) return Dismiss();
         return new(Id, Title, TaskId, EventId, Recurrence.Next(DueAtUtc, TimeZone), TimeZone, "scheduled", Guid.NewGuid().ToString(), CreatedAtUtc, DateTimeOffset.UtcNow, RowVersion + 1, Recurrence);
+    }
+
+    public Reminder AfterNotification(DateTimeOffset now)
+    {
+        if (Status != "scheduled" || DueAtUtc > now) throw new InvalidOperationException("Only due reminders can be delivered.");
+        if (Recurrence is null) return Transition("fired");
+        var next = Recurrence.Next(DueAtUtc, TimeZone);
+        while (next <= now) next = Recurrence.Next(next, TimeZone);
+        return new(Id, Title, TaskId, EventId, next, TimeZone, "scheduled", Guid.NewGuid().ToString(), CreatedAtUtc, DateTimeOffset.UtcNow, RowVersion + 1, Recurrence);
     }
 
     private Reminder Transition(string status)

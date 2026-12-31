@@ -41,7 +41,7 @@ public sealed class BackupTests : IDisposable
         await using var reader = await command.ExecuteReaderAsync();
         Assert.True(await reader.ReadAsync());
         Assert.Equal(2L, reader.GetInt64(0));
-        Assert.StartsWith("0.1.0-alpha.4", reader.GetString(1));
+        Assert.StartsWith("0.1.0-alpha.5", reader.GetString(1));
     }
 
     [Fact]

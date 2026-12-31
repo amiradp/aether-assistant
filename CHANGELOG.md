@@ -4,6 +4,12 @@
 
 - No changes yet.
 
+## 0.1.0-alpha.5
+
+- Display automatic in-window notifications while Aether is running.
+- Persist one-time delivery state and advance recurring reminders after notification, including missed occurrences.
+- Test notification retries, restart recovery, cancellation, and recurring schedules.
+
 ## 0.1.0-alpha.4
 
 - Add local all-day events and daily or weekly recurring reminders with explicit time-zone rules.

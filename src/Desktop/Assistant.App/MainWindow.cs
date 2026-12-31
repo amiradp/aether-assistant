@@ -4,8 +4,10 @@ using Assistant.Domain;
 using Assistant.Infrastructure;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Notifications;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
 
 namespace Assistant.App;
 
@@ -15,6 +17,9 @@ public sealed class MainWindow : Window
     private readonly string databasePath;
     private readonly CoreService service;
     private readonly SqliteCoreStore store;
+    private readonly DispatcherTimer reminderTimer = new() { Interval = TimeSpan.FromSeconds(5) };
+    private ReminderScheduler? scheduler;
+    private bool checkingReminders;
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBox zone = Input("Asia/Tehran", 180);
     private readonly TextBox taskTitle = Input("عنوان وظیفه", 240, true);
@@ -45,12 +50,22 @@ public sealed class MainWindow : Window
         store = new SqliteCoreStore(databasePath);
         service = new CoreService(store);
         Content = CreateContent();
+        var notifications = new WindowNotificationManager(this) { Position = NotificationPosition.TopRight, MaxItems = 5 };
+        scheduler = new ReminderScheduler(store, reminder =>
+        {
+            notifications.Show(new Notification("یادآور Aether", reminder.Title, NotificationType.Information, TimeSpan.FromSeconds(15)));
+            return Task.CompletedTask;
+        });
+        reminderTimer.Tick += async (_, _) => await CheckRemindersAsync();
+        Closed += (_, _) => reminderTimer.Stop();
         Opened += async (_, _) => await RunAsync(async () =>
         {
             Directory.CreateDirectory(dataDirectory);
             await store.InitializeAsync();
             await RefreshAsync();
             status.Text = $"داده‌های محلی: {databasePath}";
+            await CheckRemindersAsync();
+            reminderTimer.Start();
         });
     }
 
@@ -58,7 +73,7 @@ public sealed class MainWindow : Window
     {
         var content = new StackPanel { Margin = new Thickness(22), Spacing = 10, FlowDirection = FlowDirection.RightToLeft };
         content.Children.Add(new TextBlock { Text = "Aether", FontSize = 30, FontWeight = FontWeight.Bold });
-        content.Children.Add(new TextBlock { Text = "نسخه آزمایشی محلی — اعلان خودکار هنوز فعال نیست؛ یادآورها را در این پنجره بررسی و تکمیل کنید.", TextWrapping = TextWrapping.Wrap });
+        content.Children.Add(new TextBlock { Text = "اعلان یادآورها در همین پنجره و هنگام باز بودن برنامه نمایش داده می‌شود.", TextWrapping = TextWrapping.Wrap });
         content.Children.Add(Row(new TextBlock { Text = "منطقه زمانی IANA:", VerticalAlignment = VerticalAlignment.Center }, zone, Action("به‌روزرسانی فهرست", RefreshAsync)));
 
         content.Children.Add(Heading("وظایف"));
@@ -71,7 +86,7 @@ public sealed class MainWindow : Window
         content.Children.Add(events);
 
         content.Children.Add(Heading("یادآورها"));
-        content.Children.Add(new TextBlock { Text = "زمان محلی: yyyy-MM-dd HH:mm. با تکمیل تکرارشونده، نوبت بعدی ثبت می‌شود.", TextWrapping = TextWrapping.Wrap });
+        content.Children.Add(new TextBlock { Text = "زمان محلی: yyyy-MM-dd HH:mm. یادآور تکرارشونده پس از اعلان برای نوبت بعد تنظیم می‌شود.", TextWrapping = TextWrapping.Wrap });
         content.Children.Add(Row(reminderTitle, reminderTime, frequency, Action("افزودن یادآور", AddReminderAsync), Action("تکمیل نوبت", CompleteReminderAsync), Action("لغو انتخاب‌شده", CancelReminderAsync)));
         content.Children.Add(reminders);
 
@@ -120,6 +135,18 @@ public sealed class MainWindow : Window
     private async Task CompleteReminderAsync() { await service.CompleteReminderOccurrenceAsync(Selected(reminders)); await RefreshAsync(); }
     private async Task CancelReminderAsync() { await service.CancelReminderAsync(Selected(reminders)); await RefreshAsync(); }
 
+    private async Task CheckRemindersAsync()
+    {
+        if (checkingReminders || scheduler is null) return;
+        checkingReminders = true;
+        try
+        {
+            if (await scheduler.ProcessDueAsync() > 0) await RefreshAsync();
+        }
+        catch (Exception exception) { status.Text = $"خطا در اعلان یادآور؛ دوباره تلاش می‌شود: {exception.Message}"; }
+        finally { checkingReminders = false; }
+    }
+
     private Task BackupAsync()
     {
         var backupDirectory = Path.Combine(dataDirectory, "Backups");
@@ -145,7 +172,7 @@ public sealed class MainWindow : Window
         events.ItemsSource = (await service.GetEventsAsync()).Select(item => new Entry(item.Id,
             item.IsAllDay ? $"{item.Title} — {item.AllDayStartDate:yyyy-MM-dd} تا {item.AllDayEndDateExclusive:yyyy-MM-dd} (پایان انحصاری) — {item.Status}" : $"{item.Title} — {Display(item.StartAtUtc, item.TimeZone)} تا {Display(item.EndAtUtc, item.TimeZone)} — {item.Status}")).ToArray();
         reminders.ItemsSource = (await service.GetPendingRemindersAsync()).Select(item => new Entry(item.Id,
-            $"{item.Title} — {Display(item.DueAtUtc, item.TimeZone)} — {item.Recurrence?.Frequency ?? "once"}" )).ToArray();
+            $"{item.Title} — {Display(item.DueAtUtc, item.TimeZone)} — {item.Recurrence?.Frequency ?? "once"} — {item.Status}" )).ToArray();
     }
 
     private static string Display(DateTimeOffset instant, string timeZone) => $"{TimeZoneInfo.ConvertTime(instant, TimeZoneInfo.FindSystemTimeZoneById(timeZone)):yyyy-MM-dd HH:mm} ({timeZone})";

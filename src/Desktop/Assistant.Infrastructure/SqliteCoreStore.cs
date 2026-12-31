@@ -84,7 +84,7 @@ public sealed class SqliteCoreStore : ICoreStore
         "UPDATE reminders SET title=$title,task_id=$task,event_id=$event,due_at_utc=$due,time_zone=$zone,recurrence_rule=$recurrence,status=$status,delivery_key=$delivery,updated_at_utc=$updated,row_version=$version WHERE id=$id AND row_version=$previous", ReminderParameters(item), true, token);
 
     public async Task<Reminder?> GetReminderAsync(Guid id, CancellationToken token = default) => (await QueryAsync("SELECT * FROM reminders WHERE id=$id", id, ReadReminder, token)).SingleOrDefault();
-    public Task<IReadOnlyList<Reminder>> GetPendingRemindersAsync(CancellationToken token = default) => QueryAsync("SELECT * FROM reminders WHERE status='scheduled' ORDER BY due_at_utc,id", null, ReadReminder, token);
+    public Task<IReadOnlyList<Reminder>> GetPendingRemindersAsync(CancellationToken token = default) => QueryAsync("SELECT * FROM reminders WHERE status IN ('scheduled','fired') ORDER BY due_at_utc,id", null, ReadReminder, token);
 
     private async Task ExecuteAsync(string sql, Dictionary<string, object?> parameters, bool requireMatch, CancellationToken token)
     {
